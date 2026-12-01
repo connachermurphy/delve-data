@@ -2,6 +2,7 @@
 import argparse
 import csv
 
+from matplotlib.ticker import MaxNLocator
 
 from network import build_graph
 from avatars import pair_boxes
@@ -41,6 +42,7 @@ def main():
     ax.bar_label(bars, labels=[format_count(n) for n in counts], padding=5, fontsize=9)
     ax.set_xlim(0, max(counts) * 1.14)
     ax.set_xlabel('Interactions', fontsize=9)
+    ax.xaxis.set_major_locator(MaxNLocator(nbins=5, integer=True))
     count_axis(ax, 'x')
     style_axes(ax)
     ax.grid(axis='y', visible=False)

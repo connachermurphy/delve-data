@@ -44,7 +44,8 @@ def pair_boxes(fig, folder, pairs):
 
 
 
-def poster_box(folder, handle, reply_fraction):
-    return VPacker(children=[avatar_box(folder, handle, 22), text_box(short_name(handle), 8),
+def poster_box(fig, folder, handle, reply_fraction, width):
+    """Avatar, handle wrapped to `width` points, and reply share, stacked under one bar."""
+    return VPacker(children=[avatar_box(folder, handle, 22), wrapped_text(fig, short_name(handle), 8, width),
                              text_box(f'{reply_fraction:.0%} replies', 6)],
                    align='center', pad=0, sep=3)

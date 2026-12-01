@@ -14,6 +14,8 @@ and profiles in `town.delve.actor.profile`.
 import csv
 import json
 import sys
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
@@ -30,8 +32,21 @@ AVATAR_EXT = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp"}
 
 def xrpc_raw(method, **params):
     url = f"{PDS}/xrpc/{method}?{urllib.parse.urlencode(params)}"
-    with urllib.request.urlopen(url, timeout=30) as resp:
-        return resp.read()
+    for attempt in range(8):
+        try:
+            with urllib.request.urlopen(url, timeout=30) as resp:
+                return resp.read()
+        except urllib.error.HTTPError as e:
+            if e.code != 429 or attempt == 7:
+                raise
+            # Rate limited: honour Retry-After when given, else back off exponentially.
+            retry_after = e.headers.get("Retry-After")
+            time.sleep(float(retry_after) if retry_after and retry_after.isdigit() else 2 ** attempt)
+        except (TimeoutError, urllib.error.URLError):
+            # Transient network failure (read timeout, dropped connection): back off and retry.
+            if attempt == 7:
+                raise
+            time.sleep(2 ** attempt)
 
 
 def xrpc(method, **params):
