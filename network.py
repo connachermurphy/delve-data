@@ -28,10 +28,10 @@ def like_interaction(source, rec):
     return interaction(source, rec, 'like', rec['value'].get('subject', {}).get('uri'))
 
 
-def build_graph(users, interactions, weights=None):
+def build_graph(users, interactions, weights=None, *, directed=False):
     import networkx as nx
     weights = DEFAULT_WEIGHTS | (weights or {})
-    graph = nx.Graph()
+    graph = nx.DiGraph() if directed else nx.Graph()
     graph.add_nodes_from((u['did'], {'handle': u['handle'] or u['did']}) for u in users)
     seen = set()
     for row in interactions:

@@ -59,12 +59,12 @@ class Chart:
     Content boxes are in physical points; constrained layout reserves tick/axis
     labels. No chart script places text in figure coordinates or adjusts axes.
     """
-    def __init__(self, title, data_path, *, subtitle=None, notes=None):
+    def __init__(self, title, data_path, *, subtitle=None, notes=None, figsize=FIGSIZE):
         set_theme()
-        self.fig = plt.figure(figsize=FIGSIZE, layout='constrained')
+        self.fig = plt.figure(figsize=figsize, layout='constrained')
         self.fig.get_layout_engine().set(w_pad=GAP_PT / 72, h_pad=GAP_PT / 72,
                                          hspace=0, wspace=0)
-        width = FIGSIZE[0] * 72 - 2 * GAP_PT
+        width = figsize[0] * 72 - 2 * GAP_PT
         lines = [wrapped_text(self.fig, title, 16, width)]
         if subtitle:
             lines.append(wrapped_text(self.fig, subtitle, 9, width))
@@ -77,7 +77,7 @@ class Chart:
         footer = wrapped_text(self.fig, source, 7, width, '0.4')
         header_height = measure(self.fig, header)[1]
         footer_height = measure(self.fig, footer)[1]
-        self.body_height = FIGSIZE[1] * 72 - header_height - footer_height - 6 * GAP_PT
+        self.body_height = figsize[1] * 72 - header_height - footer_height - 6 * GAP_PT
         self.body_width = width
         self._column_groups = []
         grid = self.fig.add_gridspec(3, 1, height_ratios=[header_height, self.body_height, footer_height])
@@ -90,9 +90,9 @@ class Chart:
     def axes(self):
         return self.fig.add_subplot(self.body.subgridspec(1, 1)[0])
 
-    def columns(self, widths, *, fixed=()):
+    def columns(self, widths, *, fixed=(), cell=None):
         """Allocate body columns by measured physical widths, not label offsets."""
-        grid = self.body.subgridspec(1, len(widths), width_ratios=widths, wspace=0)
+        grid = (self.body if cell is None else cell).subgridspec(1, len(widths), width_ratios=widths, wspace=0)
         axes = [self.fig.add_subplot(cell) for cell in grid]
         self._column_groups.append((grid, axes, widths, fixed))
         return axes
