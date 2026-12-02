@@ -8,6 +8,7 @@ uv run plot_cumulative.py  # data/<timestamp>/cumulative_posts.png
 uv run plot_top_users.py   # data/<timestamp>/top_users.png
 uv run plot_network.py     # data/<timestamp>/network.png and network.json
 uv run plot_top_links.py   # data/<timestamp>/top_10_links.png
+uv run plot_centrality.py  # comparison + four metric figures, centrality.csv, metadata
 ```
 
 Each fetch gets its own timestamped folder, so nothing is overwritten. The plot scripts
@@ -15,6 +16,8 @@ use the newest snapshot; pass a folder (e.g. `uv run plot_top_users.py data/2026
 to re-plot an older one.
 
 Charts are 3200 × 1800 px (16:9, at 400 DPI).
+The four-panel centrality comparison uses a larger 4800 × 2700 px canvas so all
+40 avatar/name labels remain readable.
 
 Shared figure components:
 
@@ -66,3 +69,36 @@ suffix such as `network_top40_min3.png`, preserving the full `network.png`.
 in both directions, showing each user's avatar and handle next to the total.
 Pass `--top N` to change the number of pairs. It uses the full snapshot,
 independently of network display filters.
+
+## Network centrality
+
+`uv run plot_centrality.py [snapshot] [--top N]` computes four measures on the
+full snapshot network and shows the top 10 users per measure by default. It writes
+`centrality_top10.png` plus separate `centrality_degree_top10.png`,
+`centrality_strength_top10.png`, `centrality_pagerank_top10.png`, and
+`centrality_betweenness_top10.png` figures. The separate top-10 figures are
+3200 × 1800 px. Measures:
+
+- **Degree:** number of distinct neighbors in the undirected graph (raw count).
+- **Strength:** total interactions in both directions, counting each interaction
+  once at each endpoint. Replies, quotes, and likes have equal weight.
+- **PageRank:** directed edges from the interaction performer to the recipient,
+  weighted by interaction count, with damping 0.85. Scores sum to 1 across all
+  users; the chart displays each user's share as a percentage. This describes
+  structural prominence in the interaction network, not influence or approval.
+- **Betweenness:** undirected, unweighted shortest-path betweenness, normalized
+  over the entire population. The chart displays the normalized score as a
+  percentage; it is not a share of all users' betweenness scores.
+
+The population includes all snapshot accounts and referenced authors outside
+the hosted-account list. Self-interactions are excluded and repeated URI/kind
+records are deduplicated. Isolates have zero degree, strength, and betweenness;
+PageRank gives them teleportation mass. Unreachable pairs contribute zero to
+betweenness, and PageRank redistributes dangling-node mass uniformly.
+
+`centrality.csv` includes DIDs, handles, raw scores, and competition ranks
+(1, 1, 3 for tied first places). Rank ties use scores rounded to 12 decimal
+places, with DID ordering for tied chart rows. `centrality.meta.json` documents
+the source timestamp and calculation conventions. Display selection does not
+change any scores; all users remain in the export. Longer rankings grow the
+comparison canvas vertically rather than squeezing avatar rows.

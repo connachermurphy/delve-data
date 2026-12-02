@@ -26,7 +26,9 @@ def main(snapshot=None, n="10"):
     counts["top_level"] = counts["total"] - counts["replies"]
 
     chart = Chart('Top Delvetown Posters', in_path)
-    identities = [poster_box(snapshot / 'avatars', handle, row['replies'] / row['total'])
+    # Each label gets one bar slot; 80% of the body width leaves room for the y-axis and gaps.
+    slot_width = 0.8 * chart.body_width / len(counts)
+    identities = [poster_box(chart.fig, snapshot / 'avatars', handle, row['replies'] / row['total'], slot_width)
                   for handle, row in counts.iterrows()]
     label_height = max(measure(chart.fig, box)[1] for box in identities)
     grid = chart.body.subgridspec(2, 1, height_ratios=[chart.body_height - label_height, label_height], hspace=0)

@@ -12,6 +12,10 @@ from snapshots import resolve_snapshot
 from theme import ALL_POSTS_COLOR, TOP_LEVEL_COLOR, style_axes, format_count
 from chart_layout import Chart
 
+# First delve.town post. createdAt is client-set, so a few records carry earlier
+# (backdated) timestamps; they still count in the totals but don't stretch the x-axis.
+LAUNCH = pd.Timestamp("2026-09-30", tz="UTC")
+
 
 def main(snapshot=None):
     snapshot = resolve_snapshot(snapshot)
@@ -28,7 +32,8 @@ def main(snapshot=None):
 
     ax.set_xlabel("Date (UTC)")
     ax.set_ylabel("Posts")
-    ax.xaxis.set_major_locator(mdates.DayLocator())
+    ax.set_xlim(left=max(LAUNCH, df["created_at"].min()), right=df["created_at"].max())
+    ax.xaxis.set_major_locator(mdates.AutoDateLocator(maxticks=12))
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%b %-d"))
     ax.legend()
     style_axes(ax)

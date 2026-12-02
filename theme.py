@@ -29,6 +29,14 @@ def count_axis(ax, axis='y'):
     getattr(ax, f'{axis}axis').set_major_formatter(FuncFormatter(lambda value, _: format_count(value)))
 
 
+def format_percentage(value, decimals=2):
+    return f'{value:.{decimals}%}'
+
+
+def percentage_axis(ax, axis='x', decimals=1):
+    getattr(ax, f'{axis}axis').set_major_formatter(FuncFormatter(lambda value, _: format_percentage(value, decimals)))
+
+
 def style_axes(ax):
     """Comma thousands on y, horizontal gridlines only, no surrounding box."""
     count_axis(ax)
